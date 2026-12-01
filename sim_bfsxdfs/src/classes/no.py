@@ -1,82 +1,53 @@
-
 from enum import Enum
 
+
+class Status(Enum):
+    NAO_VISITADO = 1
+    VISITADO = 2
+    BLOQUEADO = 3
+
+
 class No:
-    matriz_binaria = []
-    matriz = []   # atualizar matriz para cada cenário
+    matriz_binaria = []  # matriz 0/1 do cenário atual: definir ANTES de criar nós
+    matriz = []          # matriz de nós do cenário atual
     NOS = []
-    def __init__(self, valor, linha, coluna, tamanho ):
+
+    def __init__(self, valor, linha, coluna, tamanho):
         if valor == 1:
             raise ValueError("Não é possível criar um nó em um obstáculo")
-        
+
         self.valor = valor
         self.vizinhos = self.incluirVizinhos(linha, coluna)
         self.status = Status.NAO_VISITADO
         self.posicao = [linha, coluna]
         self.pai = None
-        self.equivalente = [coluna, tamanho - linha]
+        self.equivalente = [coluna, tamanho - linha]  # (x, y) do IR-SIM, com y invertido
         self.visitas = 0
         No.NOS.append(self)
-            
-    def validarVizinho(self, linha, coluna):
-        if No.matriz_binaria[linha][coluna] == 1: 
-            return False
-        else: 
-            return [linha, coluna]
-        
-
-    def fabricaDeVizinhos(self, novaLinha, novaColuna):
-        v = self.validarVizinho(novaLinha, novaColuna)
-        return v
-
-    def validarPosicao(self, linha, coluna):
-        for ramo in No.lista_de_vizinhos :
-            if ramo[0] == linha and ramo[1] == coluna:
-                return False
-        No.lista_de_vizinhos.append([linha, coluna]) 
-        return True
 
     def incluirVizinhos(self, linha, coluna):
-        vd = self.fabricaDeVizinhos((linha + 1), coluna)
-        ve = self.fabricaDeVizinhos((linha - 1), coluna)
-        vb = self.fabricaDeVizinhos(linha, (coluna - 1))
-        vc = self.fabricaDeVizinhos(linha, (coluna + 1))
-        listaPotenciaisFilhos = [vd, ve, vb, vc]
-        vizinhos = []
-        for filho in listaPotenciaisFilhos:
-            if filho != False:
-                vizinhos.append(filho)
-        return vizinhos
-    
-    def continuarVisitas(self):
-        if len(self.vizinhos) == self.visitas:
-            return False
-        else:
-            return True
-    def incluirPai(self, pai):
-        if pai.posicao in self.vizinhos:
-            self.vizinhos.remove(pai.posicao)
-        self.pai = pai
+        # Ordem fixa: define a ordem de exploração de BFS/DFS
+        # (baixo, cima, esquerda, direita)
+        candidatos = [
+            (linha + 1, coluna),
+            (linha - 1, coluna),
+            (linha, coluna - 1),
+            (linha, coluna + 1),
+        ]
+        # Pressupõe borda de parede: não há checagem de limites
+        return [[l, c] for l, c in candidatos if No.matriz_binaria[l][c] != 1]
 
-
+    @staticmethod
     def retirarVizinhosNulos():
         for linha in No.matriz:
             for no in linha:
                 if no is not None:
-                    for vizinho_pos in no.vizinhos:
-                        vizinho = No.matriz[vizinho_pos[0]][vizinho_pos[1]]
-                        if vizinho is None:
-                            no.vizinhos.remove(vizinho_pos)
-    
+                    no.vizinhos = [
+                        p for p in no.vizinhos if No.matriz[p[0]][p[1]] is not None
+                    ]
+
+    @staticmethod
     def resetMatriz(m):
         for linha in m:
             for no in linha:
                 if no is not None:
-                    no.status = Status.NAO_VISITADO
-                    no.pai = None
-        return m
-   
-class Status(Enum):
-    NAO_VISITADO = 1
-    VISITADO = 2
-    BLOQUEADO = 3
