@@ -1,47 +1,24 @@
-import copy
-from sim_bfsxdfs.src.classes.no import No, Status
+from sim_bfsxdfs.src.classes.no import Status
 
-
-
-# matriz = No.matriz
 
 def algoritmoBFS(pInicio, matriz, numero_de_nos_livres):
     inicio = matriz[pInicio[0]][pInicio[1]]
-    pilha = [inicio]
     caminho = [inicio]
+    nivel = [inicio]
 
-    # Enquanto a pilha não estiver vazia
-    while pilha:
-        atual = pilha[-1]
-
-        if type(atual) is not list:
-            atual = [atual]
-
-        next = []
-        for no in atual:
-            # print(no.posicao)
-            # validar o resultado
-            if validarNo(caminho, numero_de_nos_livres):
+    while nivel:
+        proximo = []
+        for no in nivel:
+            if len(caminho) == numero_de_nos_livres:
                 return caminho
-            else: 
-                if len(no.vizinhos) > 0 and no.status == Status.NAO_VISITADO: 
-                    for vizinho_pos in no.vizinhos:
-                        vizinho = matriz[vizinho_pos[0]][vizinho_pos[1]]
-                        if vizinho is not None:
-                            if no.pai != vizinho and vizinho.pai is None:
-                                if vizinho.status != Status.VISITADO and vizinho not in next:
-                                    caminho.append(vizinho)
-                                matriz[vizinho_pos[0]][vizinho_pos[1]].pai = no
-                                next.append(matriz[vizinho_pos[0]][vizinho_pos[1]])
+            if no.status == Status.NAO_VISITADO:
+                for pos in no.vizinhos:
+                    vizinho = matriz[pos[0]][pos[1]]
+                    if vizinho is not None and no.pai != vizinho and vizinho.pai is None:
+                        vizinho.pai = no
+                        caminho.append(vizinho)
+                        proximo.append(vizinho)
                 no.status = Status.VISITADO
-                
-                        
-        if len(next) > 0:
-            pilha.append(next)
+        nivel = proximo
 
-
-
-def validarNo(caminho, numero_de_nos_livres):
-    if len(caminho) == numero_de_nos_livres :
-        return True
-    
+    return caminho  # fim da busca: todos os nós alcançáveis foram ordenados
