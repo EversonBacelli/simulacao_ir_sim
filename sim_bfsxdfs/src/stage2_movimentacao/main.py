@@ -1,69 +1,33 @@
-import copy
-from sim_bfsxdfs.src.classes.no import No, Status
+from collections import deque
 
-
-def validarObjetivo(atual, objetivo):
-    if atual.posicao == objetivo.posicao:
-        # print('Objetivo Atingido')
-        return True
 
 def menorCaminho(pInicio, pDestino, m):
+    """Menor caminho (em nº de passos) entre dois nós, por busca em largura.
+
+    Não usa nem altera status/pai dos nós: o estado de "anterior" é local,
+    então não sobra resíduo entre chamadas. Devolve (caminho, m), com o caminho
+    indo do nó inicial ao destino, ambos incluídos.
+    """
     inicio = m[pInicio[0]][pInicio[1]]
     destino = m[pDestino[0]][pDestino[1]]
-    pilha = [inicio]
 
-    # Enquanto a pilha não estiver vazia
-    while pilha:
-        atual = pilha[-1]
+    anterior = {inicio: None}
+    fila = deque([inicio])
 
-        if type(atual) is not list:
-            atual = [atual]
-            pilha = [atual]
-        next = []
-        for no in atual:
-            # print(no.posicao)
-            # validar o resultado
-            if validarNo(no, destino):
-                for stage in pilha:
-                    for n in stage:
-                        n.status = Status.NAO_VISITADO
-                        #n.pai = None
-                caminho = obterCaminho(no, inicio)
-                return caminho, m
-            else: 
-                if len(no.vizinhos) > 0 and no.status == Status.NAO_VISITADO: 
-                    for vizinho_pos in no.vizinhos:
-                        vizinho = m[vizinho_pos[0]][vizinho_pos[1]]
-                        if vizinho is not None:
-                            if no.pai != vizinho:
-                                vizinho.pai = no
-                            next.append(vizinho)
-                no.status = Status.VISITADO
-                        
+    while fila:
+        no = fila.popleft()
+        if no is destino:
+            caminho = []
+            while no is not None:
+                caminho.append(no)
+                no = anterior[no]
+            caminho.reverse()
+            return caminho, m
 
-        if len(next) > 0:
-            # for no in next:
-            #     no.status = Status.NAO_VISITADO
-            pilha.append(next)
+        for pos in no.vizinhos:
+            vizinho = m[pos[0]][pos[1]]
+            if vizinho is not None and vizinho not in anterior:
+                anterior[vizinho] = no
+                fila.append(vizinho)
 
-
-
-def validarNo(no, destino):
-    if no.posicao == destino.posicao:
-        return True
-
-def obterCaminho(no, inicio):
-    caminho = []
-    if no is not None: 
-        while True:
-            caminho.insert(0, no)
-            if no.posicao == inicio.posicao:
-                break
-            else:
-                no = no.pai
-    return caminho
-
-
-
-
-
+    raise ValueError(f"Não há caminho entre {pInicio} e {pDestino}")
